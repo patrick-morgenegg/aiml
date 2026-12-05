@@ -57,7 +57,7 @@ these analyses.
 
 ## Current results (validation, model `monotone-logreg-v1`, snapshot 2026-10-10)
 
-From `notebooks/02_model_training.ipynb`; the test split is still unused (decision D-15).
+From `notebooks/02_model_training.ipynb`; test results in the next section (decision D-18).
 
 | Approach | Precision | Recall | PR-AUC |
 |---|---:|---:|---:|
@@ -77,10 +77,52 @@ Multi-ply 0.91. Mx (16 validation rows) and Unlimited are too small to judge. Wi
 base rates, equal recall would need group-specific thresholds; discuss this trade-off in report 6.2 rather than
 silently adding `sex` back as a threshold input.
 
+## Final test evaluation (run once, decision D-17)
+
+1. Freeze: the committed `app/model/model.json` (since D-21: `model_v1.json`) is the model (monotone logistic regression fitted on train) with its
+   validation threshold 0.3541 (0.35 in the report). Do not change features, model or threshold afterwards.
+2. Use the data snapshot the model was trained on (`opl_commit` in the model card) and the exported `split` column –
+   no re-split, no refit on validation or test.
+3. Set `EVALUATE_TEST = True` in notebook 02 and run it. Section 6 refuses to run for any other model, then prints
+   precision, recall and PR-AUC on test, the baselines B1–B3 (Table 3) and the segment table (Table 4).
+4. The date of the run (`metrics.test.evaluated_utc`) is the date for the report. Report the numbers as they are,
+   also if they are worse than on validation.
+
+## Test results (frozen model `monotone-logreg-v1`, evaluated once on 2026-10-10, decision D-18)
+
+131,953 attempts of 51,308 test athletes, 38.7 % failed; threshold 0.3541 and baseline cut-offs from validation.
+
+| Approach | Precision | Recall | PR-AUC |
+|---|---:|---:|---:|
+| B1 always succeeds | – | 0.00 | 0.39 |
+| B2 fails if jump ≥ 0 % (warns on every attempt) | 0.39 | 1.00 | 0.35 |
+| B3 fails if 2nd attempt failed | 0.61 | 0.18 | 0.43 |
+| **Logistic regression, monotone in weight (app model)** | **0.48** | **0.70** | **0.55** |
+
+Test agrees with validation within 0.01 everywhere. Segments: men recall 0.79 vs women 0.49 (precision 0.48 / 0.48),
+Sub-Juniors 0.60, Masters 0.61, Single-ply 0.86, Multi-ply 0.90; Mx (36 rows, 6 failures) and Unlimited too small.
+Full table: `app/model/model_v1.json` → `segments_test`.
+
+## Model v2 and the 2026 time hold-out (decisions D-19 – D-21)
+
+`notebooks/04_model_v2.ipynb`, card `models/model_v2_card.json`. Gradient boosting, monotone in the planned weight,
+with DL1 weight/result, jump DL1→DL2 and number of earlier meets as extra inputs; chosen on validation only.
+
+| | Validation precision / recall / PR-AUC | 2026 hold-out precision / recall / PR-AUC |
+|---|---|---|
+| v1 logistic regression | 0.48 / 0.70 / 0.55 | 0.49 / 0.72 / 0.56 |
+| **v2 gradient boosting** | **0.49 / 0.70 / 0.57** | **0.50 / 0.72 / 0.58** |
+
+Validation segments for v2: recall women 0.54 (v1 0.49), men 0.77 (v1 0.79) – the gap shrinks from 30 to 22 points.
+
+Numbers of the deployed v2 (features rounded to 9 decimals, threshold 0.349, D-21; the app runs this variant).
+Before rounding the hold-out gave 0.5002 / 0.7192 / 0.5821, after 0.4996 / 0.7190 / 0.5819 – equal at two decimals.
+App card: `app/model/model.json`; selection and both hold-out runs: `models/model_v2_card.json`.
+
 ## Reporting checklist
 
 - [ ] Data numbers from `metadata.json` (`summary`, `splits`) in report 3.1 and Table 2
 - [ ] Threshold chosen on validation, documented
-- [ ] Baselines B1, B2 (and B3) on test in Table 3
-- [ ] Segment table on test in Table 4, small segments marked
-- [ ] Test set used once; date and configuration noted
+- [x] Baselines B1, B2 (and B3) on test in Table 3
+- [x] Segment table on test in Table 4, small segments marked
+- [x] Test set used once; date and configuration noted (D-18)

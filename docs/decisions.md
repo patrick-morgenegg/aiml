@@ -79,3 +79,60 @@ model. → Notebook 02 has `EVALUATE_TEST = False`; the app shows validation met
 Requested by the project owners: a simple HTML and JavaScript application in its own folder. → `app/` runs without a
 server or build step (also from disk); the model is a logistic regression exported as JSON and evaluated in the
 browser; Node tests check it against Python reference probabilities.
+
+### D-17 One-time test evaluation guarded by the frozen model card (2026-10-10)
+The test split may be used once, with the model frozen after validation (spec 06, rule 4); a re-run of notebook 02
+refits from train, so "frozen" needs a checkable definition. → The frozen model is the committed
+`app/model/model.json`. Section 6 of notebook 02 refuses to evaluate unless this run reproduces it (same OPL commit,
+same threshold, validation predictions within 1e-6), evaluates it once on test with the cut-offs fixed on validation
+(model, B1–B3, segments) and stores the results with the date in the model card. Re-runs of the same model keep the
+results and the original date; a changed model drops them with a warning. The app then shows test tables.
+Consequence: set `EVALUATE_TEST = True` and run once on the snapshot `b55424f4`; record the date in a new entry here.
+
+### D-18 Test split evaluated (2026-10-10)
+Model `monotone-logreg-v1` frozen (D-17), snapshot `b55424f4` (zip SHA-256 `c5d56bb3…`, rebuilt dataset identical to
+the training run), threshold 0.3541 from validation. Evaluated once on 2026-10-10 12:33 UTC with
+`EVALUATE_TEST = True`: 131,953 attempts, precision 0.48, recall 0.70, PR-AUC 0.55 (validation 0.48 / 0.70 / 0.55).
+→ The test set is now used. Any later change to features, model or threshold must be reported as such
+(spec 06, rule 4); `EVALUATE_TEST` stays `True` so re-runs of this model reproduce the same numbers.
+
+### D-19 Model v2: pre-registered selection rule and a fresh time hold-out (2026-10-25)
+The test split was used once for v1 (D-18), so it cannot also pick between v1 and v2. Written down **before** any
+v2 result was looked at:
+- v2 is developed on train and chosen on validation only. Primary criterion: **PR-AUC on validation**.
+- v2 replaces v1 only if (a) validation PR-AUC ≥ v1 + 0.005, (b) the risk never decreases with the planned weight
+  (0 violations in the 2,000-situation sweep), (c) calibration stays within 2 points in every validation decile, and
+  (d) every input is known to the coach at the decision point (leakage checklist, spec 05).
+- Threshold rule unchanged: highest precision with recall ≥ 0.70 on validation.
+- Final comparison, once: v1 and v2 on a **time hold-out** of all 2026 meets in snapshot `b55424f4`
+  (`OPL_DATE_MIN=2026-01-01`, export `holdout_2026`, same cleaning rules; 81,900 attempts, 2026-01-02 … 2026-10-04).
+  Reported as is, also if v2 is not better there. The 2015–2025 test split is not used for v2.
+
+### D-20 v2 chosen and compared on the 2026 hold-out (2026-10-25)
+Notebook 04, rules of D-19. Candidates on validation (PR-AUC; v1 0.551): logistic regression + new features 0.554
+(+0.003, fails the +0.005 rule); gradient boosting with v1 features 0.563; **gradient boosting + new features 0.569**
+(31 leaves, min. 200 per leaf, 825 trees, learning rate 0.05, monotone in `jump` and `pr_excess`). Checks: gain +0.019,
+0 monotonicity violations, max. calibration gap 0.012, new inputs DL1 weight/result and number of earlier meets
+(leakage checklist passed). Threshold 0.3496 (recall ≥ 0.70 on validation).
+2026 hold-out, evaluated once 2026-10-25 19:02 UTC (81,900 attempts, 39.9 % failed): v1 precision 0.49 / recall 0.72 /
+PR-AUC 0.56; **v2 0.50 / 0.72 / 0.58**; same order for athletes never seen in training (24,500 attempts).
+→ v2 is the better model. (Taken over into the app by D-21.)
+
+### D-21 The app runs v2; features rounded to 9 decimals before the trees (2026-10-25)
+- The Third Attempt Planner now runs v2. New inputs: 1st attempt weight and result, number of earlier competitions
+  (any event, 0 for a first competition). Same attempt rules as for DL2 (DL1 ≤ DL2; after a good DL1 the 2nd attempt
+  must be heavier). Notebook 04 (section 6) exports the trees to `app/model/model.json` + `model-data.js` and
+  40 reference cases; `js/model.js` evaluates them. v1 stays as `app/model/model_v1.json` (+ `reference_cases_v1.json`,
+  still tested); notebook 02 writes only that file now, notebook 03 reads it.
+- Why rounding: mathematically equal ratios (e.g. 125/54.1 and 250/108.2) differ in the last bit, some of the 825
+  trees split exactly between them, and numpy and the browser's `Math.log` round the last bit differently. Without
+  rounding, 2 of 40 reference cases differed by up to 0.004. The deployed rule is `floor(x · 1e9 + 0.5) / 1e9` for every
+  feature, in notebook 04 and in `js/model.js`; the trees are unchanged (not refitted). Stable under ±1 ulp in 100 %
+  of validation rows; Python and JS now agree to 1e-9.
+- Effect, validation only: threshold re-chosen by the same rule, 0.3496 → **0.349**; precision 0.4925 → 0.4922,
+  recall 0.7000, PR-AUC 0.5693 → 0.5691; D-19 checks still hold (gain +0.018, 0 monotonicity violations, calibration
+  gap 0.013).
+- The 2026 hold-out was re-run once for this deployed variant (nothing chosen on it): v2 precision 0.4996 / recall
+  0.7190 / PR-AUC 0.5819 (before rounding 0.5002 / 0.7192 / 0.5821; v1 0.4926 / 0.7159 / 0.5622). Both runs are in
+  `models/model_v2_card.json` (`holdout_2026`, `holdout_2026_history`); rounded to two decimals nothing changes.
+

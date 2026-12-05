@@ -79,9 +79,12 @@ Dataset (snapshot 2026-10-10, period 2015–2025):
 
 Current numbers and the full cleaning funnel: [`data/processed/metadata.json`](data/processed/metadata.json).
 
-Model (validation split): a monotone logistic regression reaches a PR-AUC of 0.55, against a base rate of 0.39
-and 0.43 for the rule "fails if the 2nd attempt failed". It catches 70 % of failed attempts at 48 % precision, is
-well calibrated, and its risk is constrained to rise with weight. The test split has not been used yet. Details:
+Model v1 (validation split): a monotone logistic regression reaches a PR-AUC of 0.55, against a base rate of
+0.39 and 0.43 for the rule "fails if the 2nd attempt failed". It catches 70 % of failed attempts at 48 % precision,
+is well calibrated, and its risk is constrained to rise with weight. Test split (evaluated once, 2026-10-10):
+precision 0.48, recall 0.70, PR-AUC 0.55 – same as validation. Model v2 (gradient boosting, notebook 04, D-20):
+2026 hold-out precision 0.50, recall 0.72, PR-AUC 0.58 vs. v1 0.49 / 0.72 / 0.56. The app runs v2 since D-21
+(v1 stays in the repository as the tested baseline). Details:
 [docs/specs/07-evaluation-and-fairness.md](docs/specs/07-evaluation-and-fairness.md).
 
 > [!NOTE]
@@ -97,7 +100,8 @@ pip install -r requirements.txt
 jupyter nbconvert --to notebook --execute --inplace \
   --ExecutePreprocessor.timeout=3600 notebooks/01_data_extraction_and_cleaning.ipynb
 python scripts/validate_dataset.py data/processed/deadlift3_attempts.parquet --metadata data/processed/metadata.json
-jupyter nbconvert --to notebook --execute --inplace notebooks/02_model_training.ipynb   # retrain the app model
+jupyter nbconvert --to notebook --execute --inplace notebooks/02_model_training.ipynb   # model v1 → app/model/model_v1.json
+jupyter nbconvert --to notebook --execute --inplace notebooks/04_model_v2.ipynb         # model v2 → app/model/model.json (the app model)
 node --test "app/tests/*.test.js"                                                         # app tests
 ```
 
@@ -110,7 +114,9 @@ For app work you do not need the full dataset: the 5,000-row sample in `data/sam
 
 ```
 notebooks/01_data_extraction_and_cleaning.ipynb   extract → clean → features → pseudonymise → split → export
-notebooks/02_model_training.ipynb                  monotone logistic regression → app/model/model.json
+notebooks/02_model_training.ipynb                  model v1, monotone logistic regression → app/model/model_v1.json
+notebooks/03_confusion_matrix.ipynb                confusion matrix of the frozen model on test → docs/figures/
+notebooks/04_model_v2.ipynb                        model v2 (gradient boosting) + 2026 hold-out → app/model/model.json
 app/                                               Third Attempt Planner (static HTML + JS, works from disk)
 scripts/validate_dataset.py                        checks any export against the dataset contract
 scripts/capture_screenshots.mjs                    regenerates the screenshots in docs/screenshots/
