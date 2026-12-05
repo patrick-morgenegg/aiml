@@ -136,3 +136,15 @@ PR-AUC 0.56; **v2 0.50 / 0.72 / 0.58**; same order for athletes never seen in tr
   0.7190 / PR-AUC 0.5819 (before rounding 0.5002 / 0.7192 / 0.5821; v1 0.4926 / 0.7159 / 0.5622). Both runs are in
   `models/model_v2_card.json` (`holdout_2026`, `holdout_2026_history`); rounded to two decimals nothing changes.
 
+
+### D-22 Withdrawal criterion for the app model (2026-12-05)
+Course slides ch. 6, step 8 ("update or retire") ask for evidence that would trigger a withdrawal, not only a
+retraining (spec 07, "Monitoring"). → The app model is withdrawn until a new version is validated when, in one
+season of monitoring data, it no longer beats the best rule of thumb (PR-AUC) or its calibration deviates by more
+than 5 points in any decile. Report 6.4.
+
+### D-23 Retention of raw data and full exports (2026-12-05)
+The raw OpenPowerlifting download and the full exports stay on the authors' machines only (D-10). → They are deleted
+after the course has been graded; they can be rebuilt at any time from the public snapshot `b55424f4`
+(skill `refresh-dataset`). Versioned in git: `metadata.json`, `holdout_2026.metadata.json` and the 5,000-row sample.
+Report 6.5, [data card](data-card.md).
