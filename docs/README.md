@@ -17,6 +17,8 @@ Section references such as "report 3.4" point to that report.
 | 07 | [Evaluation and fairness](specs/07-evaluation-and-fairness.md) | compute metrics, baselines or segment checks |
 | 08 | [App integration](specs/08-app-integration.md) | build the coach-facing (vibe-coded) application |
 | – | [`dataset_schema.json`](specs/dataset_schema.json) | need the machine-readable column contract |
+| – | [Data card](data-card.md) | need source, population, labels, limits and legal notes of the dataset on one page |
+| – | [Pipeline sketch](pipeline.md) | want the path from raw data to monitoring at a glance |
 | – | [Decision log](decisions.md) | want to know *why* a rule or parameter is the way it is |
 | – | [App README](../app/README.md) | run, test or change the Third Attempt Planner |
 
