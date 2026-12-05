@@ -7,7 +7,7 @@ server, no account, nothing leaves the device.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../docs/screenshots/planner-dark.png">
-  <img src="../docs/screenshots/planner-light.png" alt="Third Attempt Planner: the form for the situation after the 2nd attempt on the left; on the right the suggested 3rd attempt of 247.5 kg at 45 % failure risk, the failure-risk curve and the table of allowed weights." width="800">
+  <img src="../docs/screenshots/planner-light.png" alt="Third Attempt Planner: the form for the situation after the 2nd attempt on the left; on the right the suggested 3rd attempt of 245 kg at 40 % failure risk, the failure-risk curve and the table of allowed weights." width="800">
 </picture>
 
 More screenshots are in the [project README](../README.md#what-the-app-does).

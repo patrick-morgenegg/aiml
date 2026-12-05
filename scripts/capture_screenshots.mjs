@@ -64,11 +64,13 @@ for (const scheme of ["light", "dark"]) {
     await page.click("#log-form button[type=submit]");
   };
   await decide(240);
+  await page.fill("#dl1_weight_kg", "235");
   await page.fill("#dl2_weight_kg", "250");
   await page.fill("#prev_best_deadlift_kg", "255");
   await page.locator("#dl2_weight_kg").blur();
   await decide(262.5);
   await page.click("label[for=dl2-miss]");
+  await page.fill("#dl1_weight_kg", "190");
   await page.fill("#dl2_weight_kg", "200");
   await page.fill("#prev_best_deadlift_kg", "205");
   await page.locator("#dl2_weight_kg").blur();

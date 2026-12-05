@@ -14,7 +14,7 @@ KETE AI/ML course project · Patrick Morgenegg, Niklas Grün · Prof. Dr. U. Mic
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/planner-dark.png">
-  <img src="docs/screenshots/planner-light.png" alt="Third Attempt Planner: the form for the situation after the 2nd attempt on the left; on the right the suggested 3rd attempt of 247.5 kg at 45 % failure risk with its plate loading, the failure-risk curve over all allowed weights and the table of weights with their status.">
+  <img src="docs/screenshots/planner-light.png" alt="Third Attempt Planner: the form for the situation after the 2nd attempt on the left; on the right the suggested 3rd attempt of 245 kg at 40 % failure risk, marked close to the limit, with its plate loading, the failure-risk curve over all allowed weights and the table of weights with their status.">
 </picture>
 
 ## Contents
@@ -34,20 +34,21 @@ in the browser and nothing you enter leaves the device. Other ways to run it are
 
 ## What the app does
 
-You enter the situation after the 2nd attempt: its weight and result, the best squat and bench of the day,
-bodyweight, equipment, age group and, optionally, the previous best competition deadlift. The app then:
+You enter the situation after the 2nd attempt: weight and result of the 1st and 2nd attempt, the best squat and
+bench of the day, bodyweight, equipment, age group, the number of earlier competitions and, optionally, the
+previous best competition deadlift. The app then:
 
 1. **Suggests the heaviest weight within your risk limit**, with the IPF plate loading per side. Set the limit
    as extra risk over the smallest allowed jump or as a maximum failure risk.
 2. **Shows the failure risk for every allowed weight** as a curve and a table. The model is constrained so that
    more weight never looks safer, and weights within ±2 points of your limit are marked as *close to the limit*.
 
-   <img src="docs/screenshots/risk-chart.png" alt="Failure-risk curve: risk is flat at about 41 % for small jumps and rises to about 80 % at 287.5 kg. The dashed limit line sits at 46 %, the suggested weight is marked at 247.5 kg, and the hover tooltip reads 255 kg, +10.9 %, failure risk 53 %, above limit." width="720">
+   <img src="docs/screenshots/risk-chart.png" alt="Failure-risk curve: risk stays at 36–37 % for small jumps, rises steeply above 245 kg and levels off at about 92 % from 272.5 kg. The dashed limit line sits at 41 %, the suggested weight is marked at 245 kg, and the hover tooltip reads 255 kg, +10.9 %, failure risk 74 %, above limit." width="720">
 
 3. **Keeps a decision log** of what was declared and how the attempt went. Declarations above the limit are
    marked as overrides. The log stays in the browser, holds no names and can be copied as CSV.
 
-   <img src="docs/screenshots/decision-log.png" alt="Decision log with three entries showing the 2nd attempt, the suggested and declared weight, the predicted risk and the outcome buttons Good lift and No lift." width="720">
+   <img src="docs/screenshots/decision-log.png" alt="Decision log with three entries showing the 1st and 2nd attempt, the suggested and declared weight, the predicted risk and the outcome buttons Good lift and No lift." width="720">
 
 4. **Explains the model**: metrics against simple baselines, calibration, precision and recall per segment
    (fairness) and its limits.
@@ -55,13 +56,13 @@ bodyweight, equipment, age group and, optionally, the previous best competition 
    <details>
    <summary>Screenshot of the <em>Model &amp; data</em> section</summary>
 
-   <img src="docs/screenshots/model-card.png" alt="Model and data section: a metrics table comparing the monotone logistic regression with three baselines, a calibration table with ten groups, a fairness table by sex, age group and equipment, and a list of the model's limits." width="720">
+   <img src="docs/screenshots/model-card.png" alt="Model and data section: a metrics table comparing model v2 (gradient boosting, in use) and model v1 (logistic regression) with three baselines, a calibration table with ten groups, a fairness table by sex, age group and equipment, and a list of the model's limits." width="720">
 
    </details>
 
 It works on phones and has a dark theme:
 
-<img src="docs/screenshots/planner-mobile.png" alt="The app at phone width: the suggestion card with 247.5 kg and its plate loading above the failure-risk chart." width="300">
+<img src="docs/screenshots/planner-mobile.png" alt="The app at phone width: the suggestion card with 245 kg and its plate loading above the failure-risk chart." width="300">
 
 The screenshots use the example values the app ships with. To refresh them after a change to the app, run
 [`scripts/capture_screenshots.mjs`](scripts/capture_screenshots.mjs).
